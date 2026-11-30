@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore · Technic Tutorials</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+</head>
+<body data-protected>
+<header class="topbar">
+  <nav aria-label="Main">
+    <a class="brand" href="../home/">
+      Technic Tutorials
+    </a>
+    <div class="nav-tabs">
+      <a class="nav-tab" href="../home/" aria-current="page">Explore</a>
+      <a class="nav-tab" href="../profile/">My projects</a>
+      <a class="nav-tab" href="../settings/">Settings</a>
+    </div>
+    <a class="btn btn-primary" href="../create/">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New project
+    </a>
+    <a class="avatar nav-avatar" href="../profile/" aria-label="Your profile" data-user-initials>{{ user_inital }}</a>
+  </nav>
+</header>
+
+<main class="container" style="padding-top:40px;padding-bottom:64px;display:flex;flex-direction:column;gap:32px">
+
+  <section class="hero">
+    <div class="stack gap-12" style="flex:1 1 420px">
+      <p class="hero-eyebrow">DEEP RUN HS · CENTER FOR INFORMATION TECHNOLOGY</p>
+      <h1>Share what you built.<br>Show how you built it.</h1>
+      <p class="sub">Projects and step-by-step build guides from students across the school.</p>
+    </div>
+    <form method="post" class="hero-search" id="hero-search" role="search">
+      <label for="hero-q" class="sr-only">Search projects</label>
+      <input id="hero-q" name="search" type="search" placeholder="Search projects, tags or students">
+      <button type="submit" class="btn btn-light">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        Search
+      </button>
+    </form>
+  </section>
+
+  <section id="feed-controls" aria-label="Feed controls" class="row wrap between gap-16" style="scroll-margin-top:16px">
+    <div class="segmented" id="sort-tabs" role="tablist" aria-label="Sort feed">
+      <a href=# id=10><button class="seg" role="tab" data-value="recent" aria-selected="true" type="button">Recent</button></a>
+      <a href=# id=11><button class="seg" role="tab" data-value="popular" aria-selected="false" type="button">Popular</button></a>
+    </div>
+    <div class="row wrap gap-8" id="tag-chips">
+      <span class="small muted" style="margin-right:4px">Browse by tag:</span>
+      <a href=# id=1><button type="button" class="chip" data-tag="Arduino" aria-pressed="false">Arduino</button></a>
+      <a href=# id=2><button type="button" class="chip" data-tag="Robotics" aria-pressed="false">Robotics</button></a>
+      <a href=# id=3><button type="button" class="chip" data-tag="3D Printing" aria-pressed="false">3D Printing</button></a>
+      <a href=# id=4><button type="button" class="chip" data-tag="Web Dev" aria-pressed="false">Web Dev</button></a>
+      <a href=# id=5><button type="button" class="chip" data-tag="Python" aria-pressed="false">Python</button></a>
+      <a href=# id=6><button type="button" class="chip" data-tag="Game Dev" aria-pressed="false">Game Dev</button></a>
+      <a href=# id=7><button type="button" class="chip" data-tag="Electronics" aria-pressed="false">Electronics</button></a>
+      <a href=# id=8><button type="button" class="chip" data-tag="BCI" aria-pressed="false">BCI</button></a>
+    </div>
+  </section>
+
+  <p id="feed-status" class="small muted" aria-live="polite" style="margin-top:-16px"></p>
+
+  <section class="card-grid" id="feed" aria-label="Projects">
+
+    {% for project in projects %}
+
+      <div class="project-card">
+        <div class="photo-ph">
+          <img class="body" scr="{{ url_for('static', filename='{{ project.image }}') }}">
+        </div>
+        <h2>{{ project.title }}</h2>
+        <p class="overview"> {{ project.overview }} </p>
+        <div class="card-foot">
+          <p>By {{ project.user }}</p>
+        </div>
+      </div>
+
+    {% endfor %}
+
+  </section>
+
+  <div class="row" style="justify-content:center">
+    <a href=# id=9><button type="button" class="btn btn-neutral btn-lg" data-tag="Load">Load more projects</button></a>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <span>Moderated by CIT faculty · Follows the DRHS Student Code of Conduct</span>
+    <span class="row gap-20"><a href="#">Community guidelines</a><a href="#">Report a problem</a></span>
+  </div>
+</footer>
+
+<script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<script type=text/javascript>
+        $(function() {
+          $('a#1').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/1',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#2').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/2',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#3').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/3',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#4').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/4',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#5').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/5',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#6').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/6',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#7').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/7',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#8').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/8',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#9').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/9',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#10').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/10',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+<script type=text/javascript>
+        $(function() {
+          $('a#11').on('click', function(e) {
+            e.preventDefault()
+            $.getJSON('/home/button_process/11',
+                function(data) {
+              //do nothing
+            });
+            return false;
+          });
+        });
+</script>
+</body>
+</html>
