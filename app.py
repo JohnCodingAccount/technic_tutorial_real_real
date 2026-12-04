@@ -33,7 +33,7 @@ def get_initals(name:str):
 def get_db_connection():
     conn = psycopg2.connect(
         host='localhost', 
-        database='technic_tutorial_test_one',
+        database='technic_tutorial',
         user='postgres', 
         password='')
     return conn
