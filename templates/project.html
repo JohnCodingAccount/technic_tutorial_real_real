@@ -42,7 +42,7 @@
           <a class="tag tag-lg" href="../home/">Python</a>
           <a class="tag tag-lg" href="../home/">Electronics</a>
         </div>
-        <h1 class="post-title">Mind-controlled cursor with an EEG headset</h1>
+        <h1 class="post-title">{{ post_title }}</h1>
         <div class="row wrap gap-12 muted" style="font-size:15px">
           <a href="../profile/" class="row gap-10" style="text-decoration:none;color:var(--navy);font-weight:600">
             <span class="avatar" style="width:40px;height:40px;font-size:14px">{{ post_inital }}</span>{{ post_full }}
@@ -54,8 +54,8 @@
 
       <section class="stack gap-10" aria-label="Photos">
         <div class="gallery-main photo-ph">
-          <span id="gallery-label">project photo 1 of {{ photo_num }}</span>
-          <span class="gallery-count" id="gallery-count">1 / {{ photo_num }}</span>
+          <span id="gallery-label">project photo {{ current_photo }} of {{ photo_num }}</span>
+          <span class="gallery-count" id="gallery-count">{{ current_photo }} / {{ photo_num }}</span>
         </div>
         <div class="thumbs">
           <a href=# id=e1><button class="thumb" aria-label="Photo 1" aria-current="true"></button></a>
@@ -121,33 +121,26 @@
 
       <section class="stack gap-12" aria-labelledby="about-h">
         <h2 id="about-h" style="font-size:26px">About this project</h2>
-        <p>Last year I saw a demo of someone controlling their computer through concentration alone and wanted to build my own. It took me months to piece together — so here’s the blueprint I wish I’d had. The headset streams brainwave data over Bluetooth, a Python script filters out noise, and a simple threshold turns focus into cursor movement.</p>
-        <h3 style="font-family:var(--font-body);font-size:18px;font-weight:600;letter-spacing:0;margin-top:8px">What you’ll need</h3>
-        <ul style="margin:0;padding-left:22px" class="stack gap-4">
-          <li>[EEG headset model] with Bluetooth</li>
-          <li>A laptop running Python 3</li>
-          <li>Python libraries: [list of libraries]</li>
-        </ul>
+        <p>{{ description }}</p>
       </section>
 
       <section class="stack gap-16" aria-labelledby="steps-h">
         <div class="row wrap between gap-12" style="align-items:baseline">
           <h2 id="steps-h" style="font-size:26px">Build steps</h2>
-          <span class="small muted">6 steps</span>
+          <span class="small muted">{{ build_step_num }} steps</span>
         </div>
         <ol style="list-style:none;margin:0;padding:0" class="stack gap-14">
-          {% for i in range(0, len(steps))%}
-            
-            <li class="card pad-sm step-card"><span class="step-num">{{ i }}</span><div class="stack gap-8" style="flex:1;min-width:0"><h3 style="font-family:var(--font-body);font-size:18px;font-weight:600;letter-spacing:0">{{ step_header[i] }}</h3><p style="color:var(--text-alt)">{{step[i]}}</p><div class="step-photo photo-ph">{{step_photos[i]}}</div></div></li>
+          {% for step in build %}
+            <li class="card pad-sm step-card"><span class="step-num">{{ step.number }}</span><div class="stack gap-8" style="flex:1;min-width:0"><h3 style="font-family:var(--font-body);font-size:18px;font-weight:600;letter-spacing:0">{{ step.header }}</h3><p style="color:var(--text-alt)">{{step.contents}}</p>{% if step.has_image %}<div class="step-photo photo-ph"><img style="width: 100%; height: 100%;" src="{{ url_for('static', filename=step.image)}}"></div> {% endif %}</div></li>
           {%endfor%}
         </ol>
       </section>
 
       <section class="stack gap-16" aria-labelledby="comments-h">
-        <h2 id="comments-h" style="font-size:26px">Comments <span id="comment-count" style="font-size:18px;color:var(--text-2);font-weight:500">12</span></h2>
+        <h2 id="comments-h" style="font-size:26px">Comments <span id="comment-count" style="font-size:18px;color:var(--text-2);font-weight:500">{{ comment_num }}</span></h2>
         <form class="card stack gap-10" style="padding:16px" id="comment-form" method="post">
           <label for="cmt" class="label" style="font-size:15px">Add a comment</label>
-          <textarea id="cmt" name="comment" rows="3" class="textarea" placeholder="Congratulate, ask a question, or share how you’d build on it"></textarea>
+          <input id="cmt" name="comment" rows="3" class="textarea" placeholder="Congratulate, ask a question, or share how you’d build on it"></input>
           <div class="row wrap between gap-10">
             <span class="tiny muted row gap-6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Comments are checked by a language filter before they post.</span>
             <button type="submit" class="btn btn-primary">Post comment</button>
@@ -155,18 +148,18 @@
         </form>
 
         <div id="comment-list">
-          {% for i in range(0, len(comments))%}
+          {% for comment in comments %}
           <div class="comment">
-            <span class="avatar avatar-light" style="width:38px;height:38px;font-size:13px">SM</span>
+            <span class="avatar avatar-light" style="width:38px;height:38px;font-size:13px">{{ comment.usr_ini }}</span>
             <div class="stack gap-4" style="flex:1 1 auto;min-width:0">
-              <div class="row wrap gap-8 small" style="align-items:baseline"><a href="../profile/" style="font-weight:600;color:var(--navy);text-decoration:none">Saifi M.</a><span class="muted">{{ comment_ages[i] }}</span></div>
-              <p>{{ comments[i] }}</p>
-              <div class="row gap-16 actions"><a href=# id='{{ i|tojson}}'><button type="button">Reply</button></a><a href=# id='r{{ i|tojson}}'><button type="button">Report</button></a></div>
+              <div class="row wrap gap-8 small" style="align-items:baseline"><a href="../profile/{{ comment.usr_id }}" style="font-weight:600;color:var(--navy);text-decoration:none">{{ comment.usr_full }} </a><span class="muted">{{ comment.date }}</span></div>
+              <p>{{ comment.content }}</p>
+              <div class="row gap-16 actions"><a href=# id='{{ comment.id }}'><button type="button">Reply</button></a><a href=# id='report {{ comment.id }}'><button type="button">Report</button></a></div>
             </div>
           </div>
           {%endfor%}
         </div>
-        <a href=# id=e15><button type="button" class="btn btn-neutral" id="show-all" style="align-self:flex-start" data-toast="All comments are showing.">Show all 12 comments</button></a>
+        <a href=# id=e15><button type="button" class="btn btn-neutral" id="show-all" style="align-self:flex-start" data-toast="All comments are showing.">Show all {{ num_comments }} comments</button></a>
       </section>
     </article>
 

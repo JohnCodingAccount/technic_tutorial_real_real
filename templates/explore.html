@@ -8,8 +8,10 @@
 
 </head>
 <body data-protected>
+
 <header class="topbar">
   <nav aria-label="Main">
+    <img style="width: 64px; height: 64px;" src="{{ url_for('static', filename='ttl.png') }}"> 
     <a class="brand" href="../home/">
       Technic Tutorials
     </a>
@@ -70,7 +72,7 @@
 
       <div class="project-card">
         <div class="photo-ph">
-          <img class="body" scr="{{ url_for('static', filename='{{ project.image }}') }}">
+          <img style="width: 100%; height: 100%;" src="{{ url_for('static', filename=project.image ) }}">
         </div>
         <h2>{{ project.title }}</h2>
         <p class="overview"> {{ project.overview }} </p>

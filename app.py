@@ -6,8 +6,12 @@ from flask import Flask, render_template, request, url_for, redirect, session
 from getpass import getpass
 from set_up_database import * 
 from werkzeug.exceptions import * 
+from dotenv import load_dotenv
+import datetime
+import random 
 
 
+load_dotenv()
 app = Flask(__name__)
 thing = {}
 
@@ -28,10 +32,10 @@ def get_initals(name:str):
 
 def get_db_connection():
     conn = psycopg2.connect(
-        host=os.environ['postgres_host'], 
-        database=os.environ['postgres_db'],
-        user=os.environ['postgres_user'], 
-        password=os.environ['postgres_password'])
+        host='localhost', 
+        database='technic_tutorial_test_one',
+        user='postgres', 
+        password='')
     return conn
 
 def generate_user_id(thing:str):
@@ -119,6 +123,11 @@ class CreateAccount(Request):
         self.name = name 
         self.pw = pw 
         self.coc = coc 
+        self.email_v = False 
+        self.id = random.choice(list(name)) + str(random.randint(1000000, 10000000))
+        self.time = datetime.datetime.now()
+
+    
 
     def insert(self):
         con = get_db_connection() 
@@ -140,13 +149,13 @@ class EditProfile(Request):
     
 
 def Submit(req: Request):
-    if req.__class__ == SignIn:
+    if req.type == 1:
         succeed = req.query() 
         print(f"Sign in: {req.email} | {req.pw} | {succeed}")
         if succeed:
             return True
         return False 
-    if req.__class__ == CreateAccount:
+    if req.type == 2:
         succeed = req.insert()
         print(f"Create: {req.email} | {req.name} | {req.pw} | {req.coc}")
         if succeed:
@@ -160,6 +169,112 @@ def strip_string(st):
     st.replace("{", "")
     st.replace("}", "")
     return st 
+
+class Photo:
+    def __init__(self, user_id, path):
+        self.user_id = user_id
+        self.path = path 
+
+class Comment:
+    def __init__(self, post_id=None, user_id=None, content=None, date=None):
+        self.post_id = post_id 
+        self.user_id = user_id 
+        self.content = content 
+        self.date = datetime.datetime.date()
+
+    def addPostId(self, id=None):
+        self.post_id = id 
+        return self 
+
+    def addUserId(self, id=None):
+        self.user_id = id 
+        return self 
+
+    def addContent(self, content=None):
+        self.content = content
+        return self 
+
+    
+
+class Project:
+    def __init__(self, title=None, post_ini=None, post_full=None, post_date=None, build_step_num=None, photos=None, photo_num=None, overview=None, upvotes=None, inspiring=None, impressive=None, wtb=None, helpful=None, description=None, steps=None, comments=None, comment_num=None, user_id=None, num_projects=None, num_upvotes=None, rt1=None, rt2=None, rt3=None, tags=None):
+        self.title = title 
+        self.post_ini = post_ini 
+        self.post_full = post_full
+        self.user_id = user_id
+        self.post_date = post_date
+        self.build_step_num = build_step_num
+        self.photos = photos 
+        self.photo_num = photo_num
+        self.overview = overview
+        self.upvotes = upvotes 
+        self.inspiring = inspiring
+        self.wtb = wtb
+        self.helpful = helpful
+        self.impressive = impressive 
+        self.description = description
+        self.steps = steps 
+        self.comments = comments 
+        self.comment_num = comment_num 
+        self.num_projects = num_projects
+        self.num_upvotes = num_upvotes
+        self.rt1 = rt1 
+        self.rt2 = rt2 
+        self.rt3 = rt3 
+        self.tags = tags
+
+
+
+    def addTitle(self, title):
+        self.title = title
+        return self
+
+    def addAuthor(self, author):
+        self.user_id = author 
+        # get other author info from db 
+        return self 
+
+    def addDate(self, date):
+        self.post_date = date 
+        return self 
+
+    def addSteps(self, steps):
+        self.steps = steps 
+        self.build_step_num = len(steps)
+        return self 
+
+    def addComments(self, comments):
+        self.comments = comments
+        self.comment_num = len(comments)
+        return self
+
+    def addPhotos(self, photos):
+        self.photos = photos
+        self.photo_num = len(photos)
+        return self
+
+    def addOverview(self, overview):
+        self.overview = overview
+        return self 
+
+    def addDescription(self, description):
+        self.description = description
+        return self 
+
+    def addReactions(self, upvote, inspiring, wtb, impressive):
+        self.upvotes = upvote
+        self.inspiring = inspiring
+        self.wtb = wtb 
+        self.impressive = impressive
+        return self 
+
+    def addRelatedProjects(self, rt1, rt2=None, rt3=None):
+        self.rt1 = rt1 
+        if rt2 != None: 
+            self.rt2 = rt2 
+        if rt3 != None: 
+            self.rt3 = rt3 
+        return self 
 
 @app.route('/')
 def index():
@@ -209,15 +324,21 @@ def home():
         print(f"Home: Search: {search}")
     return render_template('explore.html', user_inital=u_ini, projects=projs)
 
+@app.route('/profile/<string:id>', methods=['POST', 'GET'])
 @app.route('/profile/', methods=['POST', 'GET'])
-def profile(): 
-    u_name = get_user_data(thing['user_id'], "username", "verify")[0]
+def profile(id=None):
+    print("Profile ID: " + str(id))
+    if id == None:
+        user_id = thing['user_id']
+    else: 
+        user_id = id  
+    u_name = get_user_data(user_id, "username", "verify")[0]
     u_ini = str(list(u_name)[0])
-    prog = get_user_data(thing['user_id'], "program", "user_info")[0]
-    yr = get_user_data(thing['user_id'], "year", "user_info")[0]
-    biol = get_user_data(thing['user_id'], "bio", "user_info")[0]
-    nump = get_user_data(thing['user_id'], "num_proj", "user_info")[0]
-    numu = get_user_data(thing['user_id'], "num_upvote", "user_info")[0]
+    prog = get_user_data(user_id, "program", "user_info")[0]
+    yr = get_user_data(user_id, "year", "user_info")[0]
+    biol = get_user_data(user_id, "bio", "user_info")[0]
+    nump = get_user_data(user_id, "num_proj", "user_info")[0]
+    numu = get_user_data(user_id, "num_upvote", "user_info")[0]
     return render_template('profile.html', user_inital=u_ini, user_full=u_name, program=prog, year=yr, bio=biol, num_projects=nump, num_upvotes=numu)
 
 @app.route('/settings/', methods=['POST', 'GET'])
@@ -282,6 +403,14 @@ def project_button(id=None):
     print(f"Project: Button ID: {id}") 
     return "nothing"
 
+# @app.route('/email_verify/<string: id>')
+# def verify_email(id=None):
+#     thindsfs = None 
+#     if id == thindsfs.id:
+#         if timed_out(thindsfs.time, datetime.datetime.now()):
+#             s = f"delete from email_verify where id = '{thindsfs.id}'; "  
+#         else:
+#             thindsfs.create_account() 
 
 
 #TO DO: 
@@ -289,12 +418,6 @@ def project_button(id=None):
 
 
 if __name__ == '__main__':
-    dbn = input("Do you need to create a new database?")
-    dbn = dbn.strip() 
-    dbn = dbn.lower() 
-    if "y" in dbn:
-        db = input("New database name: ")
-        create_db(os.environ['postgres_user'], os.environ['postgres_password'], db)
-        create_table(os.environ['postgres_user'], os.environ['postgres_password'], db)
-        print("Database created successfully (either that or you should be seeing some error messages).")
+    #create_db(os.getenv('postgres_user'), os.getenv('postgres_password'), "dbname")
+    #create_table(os.getenv('postgres_user'), os.getenv('postgres_password'), "dbname")
     app.run(debug=True)
