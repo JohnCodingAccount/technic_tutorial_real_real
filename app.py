@@ -7,7 +7,7 @@ from getpass import getpass
 from set_up_database import * 
 from werkzeug.exceptions import * 
 from dotenv import load_dotenv
-import datetime
+from datetime import datetime, timedelta
 import random 
 
 
@@ -16,6 +16,12 @@ app = Flask(__name__)
 thing = {}
 
 
+
+def time_less_than(time:timedelta, min):
+    return (int(time.seconds) < (min * 60))
+
+def time_greater_than(time:timedelta, min):
+    return (int(time.seconds) > (min * 60))    
 
 
 def get_initals(name:str):
@@ -33,10 +39,19 @@ def get_initals(name:str):
 def get_db_connection():
     conn = psycopg2.connect(
         host='localhost', 
-        database='technic_tutorial',
+        database=f'{os.getenv("DB")}',
         user='postgres', 
-        password='')
+        password=f'{os.getenv("POST")}')
     return conn
+
+def get_db_connection_v2():
+    conn = psycopg2.connect(
+        host='localhost', 
+        database=f'{os.getenv("DB")}',
+        user='postgres', 
+        password=f'{os.getenv("POST")}')
+    cur = conn.cursor()
+    return (conn, cur)
 
 def generate_user_id(thing:str):
     return thing.__hash__()
@@ -99,7 +114,7 @@ class SignIn(Request):
         global thing
         con = get_db_connection() 
         cur = con.cursor() 
-        cur.execute(f"SELECT user_id FROM verify WHERE email = '{self.email}' AND password = '{self.pw}';")
+        cur.execute(f"SELECT user_id FROM verify WHERE email = '{self.email}' AND password = '{self.pw}' AND email_v = 'y';")
         data = cur.fetchone() 
         if data:
             thing['user_id'] = data[0]
@@ -133,7 +148,7 @@ class CreateAccount(Request):
         con = get_db_connection() 
         cur = con.cursor() 
         userid = hashing(self.email + self.pw + self.name)
-        cur.execute(f"INSERT INTO verify VALUES ('{self.email}', '{self.name}', '{self.pw}', '{userid}');")
+        cur.execute(f"INSERT INTO verify VALUES ('{self.email}', '{self.name}', '{self.pw}', '{userid}', 'n');")
         con.commit()
         close(con, cur)
 
@@ -145,7 +160,38 @@ class EditProfile(Request):
         self.program = program 
         self.bio = bio 
 
-    
+class EmailVerifyAdd(Request):
+    def __init__(self, code, id):
+        super().__init__(4)
+        self.code = code 
+        self.id = id 
+
+    def insert(self):
+        conn, cur = get_db_connection_v2() 
+        cur.execute(f"INSERT INTO email_code values('{self.code}', '{self.id}', '{datetime.now()}');")
+        close(conn, cur)
+
+class EmailVerifyRequest(Request):
+    def __init__(self, code, date):
+        super(5).__init__
+        self.code = code 
+        self.date = date 
+
+    def verify(self):
+        conn, cur = get_db_connection_v2()
+        cur.execute(f"select * from email_code where code='{self.code}';")
+        data = cur.fetchone() 
+        if data: 
+            s = datetime.strptime(data[2], "%Y-%m-%d %H:%M:%S.%f")
+            thing = datetime.now() - s
+            if time_greater_than(thing, 15):
+                pass 
+            else:
+                cur.execute(f"update verify set email_v='y' where user_id='{data[1]}';")
+                cur.execute(f"select email from verify where user_id='{data[1]}';")
+                dta = cur.fetchone()
+                return True, dta
+        return False 
     
 
 def Submit(req: Request):
@@ -161,6 +207,17 @@ def Submit(req: Request):
         if succeed:
             return True 
         return False 
+    if req.type == 4:
+        s = req.insert() 
+        if s: 
+            print(f"Email Verification Code: {req.code} | {req.id}")
+        else:
+            print("Failed Email Verification Attempt")
+    if req.type == 5:
+        s, email = req.verify()
+        if s: 
+            print(f"Email Verified: {email}")
+
 
 def strip_string(st):
     st = str(st)
@@ -276,11 +333,51 @@ class Project:
             self.rt3 = rt3 
         return self 
 
+
+def generate_6_digit_code():
+    thing = ""
+    for i in range(6):
+        r = str(random.randint(0, 9))
+        thing = thing + r 
+
+    return thing 
+
+def check_duplicates(code):
+    conn , cur = get_db_connection_v2()
+
+    cur.execute(f"SELECT code FROM email_code WHERE code='{code}';")
+    data = cur.fetchall()
+    try: 
+        s = data[0]
+        print("--- Duplicate Code Found ---")
+    except IndexError:
+        print("--- No Duplicate Code Found ---")
+        return False 
+
+    return True 
+
+def make_email_code(id):
+    code = generate_6_digit_code()
+    cd = check_duplicates(code)
+    while cd == True: 
+        code = generate_6_digit_code()
+        cd = check_duplicates(code)
+    e = EmailVerifyAdd(code, id)
+    Submit(EmailVerifyAdd)
+
+
+    
+
+    
+
+    
+
+
 @app.route('/')
 def index():
     try:
         if thing['user_id'] != None: 
-            return render_template("explore.html")
+            return render_template("explore.html") 
     except KeyError:
             return redirect('/signin/')
 
@@ -372,10 +469,21 @@ def project(id=None):
     date = get_post_data(id, "date")
     ov = get_post_data(id, "overview")
     return render_template('project.html', user_inital=u_ini, post_inital=p_ini, post_date=date, post_full=p_name, overview=ov, )
-    
+
+@app.route('/email/')
+def email_verify():
+    if request.method == 'POST':
+        code = strip_string(request.form['code'])
+        req = EmailVerifyRequest(code, datetime.now())
+        Submit(req)
+        return redirect('../signin/')
+    return render_template('email.html')
+        
 
 @app.route('/home/button_process/<int:id>')
 def home_button(id=None):
+    if id == 9: 
+        check_duplicates('123456') 
     print(f"Home: Button ID: {id}") 
     return "nothing"
 

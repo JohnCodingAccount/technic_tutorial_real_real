@@ -7,14 +7,39 @@ from getpass import getpass
 from set_up_database import * 
 from werkzeug.exceptions import * 
 from dotenv import load_dotenv
+from datetime import datetime, timedelta
+import random 
 
-app = Flask(__name__)
+load_dotenv()
 
-@app.route('/')
-def ting():
-    return render_template('test.html')
+def get_db_connection_v2():
+    conn = psycopg2.connect(
+        host='localhost', 
+        database=f'{os.getenv("DB")}',
+        user='postgres', 
+        password=f'{os.getenv("POST")}')
+    cur = conn.cursor()
+    return (conn, cur)
 
-if __name__ == '__main__':
-    #create_db(os.getenv('postgres_user'), os.getenv('postgres_password'), "dbname")
-    #create_table(os.getenv('postgres_user'), os.getenv('postgres_password'), "dbname")
-    app.run(debug=True)
+def other(code, id):
+    conn, cur = get_db_connection_v2()
+    cur.execute(f"insert into email_code values('{code}','{id}','{str(datetime.now())}');")
+    conn.commit()
+    cur.close()
+    conn.close()
+
+
+    
+
+
+def thing(code):
+    conn, cur = get_db_connection_v2()
+    cur.execute(f"select * from email_code where code='{code}';")
+    data = cur.fetchone() 
+    if data: 
+        s = datetime.strptime(data[2], "%Y-%m-%d %H:%M:%S.%f")
+        thing = datetime.now() - s
+        print(thing)
+        print("S: ", thing.seconds)
+    return False 
+thing("123456")

@@ -23,7 +23,8 @@ def create_table(usr, pwd, db_name):
             email varchar(64),
             username varchar(64), 
             password varchar(32),
-            user_id varchar(128)
+            user_id varchar(128), 
+            email_v varchar(1)
         );
         """,
         """
@@ -33,7 +34,15 @@ def create_table(usr, pwd, db_name):
             year varchar(16),
             bio varchar(200), 
             num_proj varchar(8),
-            num_upvote varchar(8)
+            num_upvote varchar(8),
+            is_admin varchar(1)
+        );
+        """,
+        """
+        CREATE TABLE email_codes (
+            code varchar(6),
+            user_id varchar(128),
+            date varchar(64)
         );
         """
     ]
