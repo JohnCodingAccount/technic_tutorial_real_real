@@ -333,13 +333,14 @@ def profile(id=None):
     else: 
         user_id = id  
     u_name = get_user_data(user_id, "username", "verify")[0]
+    r_u_ini = str(list(get_user_data(thing['user_id'], "username", "verify")))[0]
     u_ini = str(list(u_name)[0])
     prog = get_user_data(user_id, "program", "user_info")[0]
     yr = get_user_data(user_id, "year", "user_info")[0]
     biol = get_user_data(user_id, "bio", "user_info")[0]
     nump = get_user_data(user_id, "num_proj", "user_info")[0]
     numu = get_user_data(user_id, "num_upvote", "user_info")[0]
-    return render_template('profile.html', user_inital=u_ini, user_full=u_name, program=prog, year=yr, bio=biol, num_projects=nump, num_upvotes=numu)
+    return render_template('profile.html', real_user_inital=r_u_ini, user_full=u_name, program=prog, year=yr, bio=biol, num_projects=nump, num_upvotes=numu)
 
 @app.route('/settings/', methods=['POST', 'GET'])
 def settings(): 

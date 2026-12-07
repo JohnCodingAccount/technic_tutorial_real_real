@@ -30,7 +30,7 @@
 
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../home/">Explore</a><span aria-hidden="true">/</span>
-    <a href="../home">BCI</a><span aria-hidden="true">/</span>
+    <a href="../home">{{tags[0]}}</a><span aria-hidden="true">/</span>
   </nav>
 
   <div class="two-col">
@@ -38,9 +38,9 @@
 
       <header class="stack gap-14">
         <div class="row wrap gap-6">
-          <a class="tag tag-lg" href="../home/">BCI</a>
-          <a class="tag tag-lg" href="../home/">Python</a>
-          <a class="tag tag-lg" href="../home/">Electronics</a>
+          {% for tag in tags %}
+          <a class="tag tag-lg" href="../home/">{{ tag }}</a>
+          {% endfor %}
         </div>
         <h1 class="post-title">{{ post_title }}</h1>
         <div class="row wrap gap-12 muted" style="font-size:15px">
@@ -58,12 +58,9 @@
           <span class="gallery-count" id="gallery-count">{{ current_photo }} / {{ photo_num }}</span>
         </div>
         <div class="thumbs">
-          <a href=# id=e1><button class="thumb" aria-label="Photo 1" aria-current="true"></button></a>
-          <a href=# id=e2><button class="thumb" aria-label="Photo 2"></button></a>
-          <a href=# id=e3><button class="thumb" aria-label="Photo 3"></button></a>
-          <a href=# id=e4><button class="thumb" aria-label="Photo 4"></button></a>
-          <a href=# id=e5><button class="thumb" aria-label="Photo 5"></button></a>
-          <a href=# id=e6><button class="thumb" aria-label="Photo 6"></button></a>
+          {% for photo in photos %}
+          <a href=# id={{photo}}><button class="thumb" aria-label="Photo" aria-current="true"></button></a>
+          {%endfor%}
         </div>
       </section>
 
