@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · Technic Tutorials</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body data-protected>
+
+<header class="topbar">
+  <nav aria-label="Main">
+    <a class="brand" href="../home/">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13294B"/><path d="M12 10l-5 6 5 6M20 10l5 6-5 6" fill="none" stroke="#A7C7E7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Technic Tutorials
+    </a>
+    <div class="nav-tabs">
+      <a class="nav-tab" href="../home/">Explore</a>
+      <a class="nav-tab" href="../profile/">My projects</a>
+      <a class="nav-tab" href="../settings/">Settings</a>
+      <a class="nav-tab" href="../admin/" aria-current="page">Admin</a>
+    </div>
+    <a class="btn btn-primary" href="../create/">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New project
+    </a>
+    <a class="avatar nav-avatar" href="../profile/" aria-label="Your profile">{{ user_inital }}</a>
+  </nav>
+</header>
+
+<main class="container" style="padding-top:36px;padding-bottom:72px;display:flex;flex-direction:column;gap:32px">
+
+  <section class="admin-banner">
+    <div class="stack gap-8">
+      <p class="mono" style="font-size:13px;letter-spacing:.06em">FACULTY ADMIN · ONLY VISIBLE TO {{ '@henrico.k12.va.us' | upper }} ACCOUNTS</p>
+      <h1>Student activity overview</h1>
+      <p>See who has signed in, what they have done on the site, and remove posts that break the Student Code of Conduct.</p>
+    </div>
+    <div class="admin-stats">
+      <div><strong>{{ students | length }}</strong><span>student accounts</span></div>
+      <div><strong>{{ students | selectattr('sign_ins') | list | length }}</strong><span>have signed in</span></div>
+      <div><strong>{{ posts | length if posts is not none else 0 }}</strong><span>posts</span></div>
+    </div>
+  </section>
+
+  {% if deleted and deleted != 'none' %}
+    <p class="notice" role="status">Post {{ deleted }} was deleted.</p>
+  {% elif deleted == 'none' %}
+    <p class="notice bad" role="status">That post couldn’t be deleted. It may already be gone.</p>
+  {% endif %}
+
+  <!-- Accounts -->
+  <section class="stack gap-16" aria-labelledby="accounts-h">
+    <div class="section-head">
+      <h2 id="accounts-h">Accounts</h2>
+      <span class="small muted">Choose “View activity” to see everything one student has done.</span>
+    </div>
+    <div class="table-box">
+      <table class="admin-table">
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Sign-ins</th><th scope="col">Last active</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr class="{{ 'is-selected' if selected and selected.user_id == u.user_id }}">
+            <td style="font-weight:600">{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td>
+              {% if u.is_admin %}<span class="role role-admin">Admin</span>
+              {% elif not u.verified %}<span class="role role-unverified">Not verified</span>
+              {% else %}<span class="role role-student">Student</span>{% endif %}
+            </td>
+            <td>{{ u.sign_ins }}</td>
+            <td class="muted">{{ u.last_active.strftime('%b %d, %I:%M %p') if u.last_active else 'Never' }}</td>
+            <td style="text-align:right;white-space:nowrap">
+              <a href="/admin/?user={{ u.user_id }}#activity">View activity</a>
+              · <a href="../profile/{{ u.user_id }}">Profile</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="muted">No accounts yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section class="stack gap-16" aria-labelledby="activity-h" id="activity" style="scroll-margin-top:16px">
+    <div class="section-head">
+      <h2 id="activity-h">{% if selected %}Activity for {{ selected.name }}{% else %}Recent activity{% endif %}</h2>
+      {% if selected %}<a href="/admin/#activity">Show everyone</a>{% else %}<span class="small muted">Latest 200 actions</span>{% endif %}
+    </div>
+    <div class="table-box">
+      <table class="admin-table">
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Details</th></tr>
+        </thead>
+        <tbody>
+          {% for a in activity %}
+          <tr>
+            <td class="muted" style="white-space:nowrap">{{ a.time.strftime('%b %d, %I:%M %p') if a.time else '' }}</td>
+            <td style="white-space:nowrap">
+              <a href="/admin/?user={{ a.user_id }}#activity" style="font-weight:600">{{ a.name }}</a>
+              {% if a.is_admin %}<span class="role role-admin" style="margin-left:6px">Admin</span>{% endif %}
+            </td>
+            <td><span class="act act-{{ a.action | replace(' ', '-') }}">{{ a.action }}</span></td>
+            <td>{{ a.detail }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">No activity recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Posts -->
+  <section class="stack gap-16" aria-labelledby="posts-h" id="posts" style="scroll-margin-top:16px">
+    <div class="section-head">
+      <h2 id="posts-h">Posts</h2>
+      <span class="small muted">Deleting a post removes it for everyone and can’t be undone.</span>
+    </div>
+    {% if posts is none %}
+      <p class="card pad-sm muted">The post table hasn’t been set up in the database yet. Posts will show here once it exists.</p>
+    {% else %}
+    <div class="table-box">
+      <table class="admin-table">
+        <thead>
+          <tr><th scope="col">Post</th><th scope="col">Author</th><th scope="col">Posted</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody>
+          {% for p in posts %}
+          <tr>
+            <td>
+              <a href="../project/{{ p.post_id }}" style="font-weight:600">{{ p.title or ('Post ' ~ p.post_id) }}</a>
+              {% if p.overview %}<p class="small muted" style="margin:2px 0 0">{{ p.overview }}</p>{% endif %}
+            </td>
+            <td style="white-space:nowrap">{{ p.author }}</td>
+            <td class="muted" style="white-space:nowrap">{{ p.date or '' }}</td>
+            <td style="text-align:right">
+              <form method="post" action="/admin/delete_post/{{ p.post_id }}"
+                    onsubmit="return confirm('Delete this post for everyone? This can’t be undone.');">
+                <button type="submit" class="btn btn-danger">Delete post</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted">No posts yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <span>Admin access is limited to verified @henrico.k12.va.us accounts.</span>
+  </div>
+</footer>
+</body>
+</html>
