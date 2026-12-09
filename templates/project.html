@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mind-controlled cursor · Technic Tutorials</title>
+  <title>{{project_title}} · Technic Tutorials</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body data-protected>
@@ -30,7 +30,6 @@
 
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="../home/">Explore</a><span aria-hidden="true">/</span>
-    <a href="../home">{{tags[0]}}</a><span aria-hidden="true">/</span>
   </nav>
 
   <div class="two-col">
@@ -44,7 +43,7 @@
         </div>
         <h1 class="post-title">{{ post_title }}</h1>
         <div class="row wrap gap-12 muted" style="font-size:15px">
-          <a href="../profile/" class="row gap-10" style="text-decoration:none;color:var(--navy);font-weight:600">
+          <a href="../profile/{{ user_id }}" class="row gap-10" style="text-decoration:none;color:var(--navy);font-weight:600">
             <span class="avatar" style="width:40px;height:40px;font-size:14px">{{ post_inital }}</span>{{ post_full }}
           </a>
           <span aria-hidden="true">·</span><span>{{ post_date }}</span>
@@ -163,8 +162,8 @@
     <aside class="col-side stack gap-20" style="flex-basis:300px">
       <section class="card pad-sm stack gap-14" aria-label="Author">
         <div class="row gap-12">
-          <span class="avatar" style="width:52px;height:52px;font-size:17px">JS</span>
-          <div><p style="font-weight:600;font-size:17px">{{ user_full }}</p><p class="small muted">{{ program }} · Class of {{ year }}</p></div>
+          <span class="avatar" style="width:52px;height:52px;font-size:17px">{{ post_ini }}</span>
+          <div><p style="font-weight:600;font-size:17px">{{ post_full }}</p><p class="small muted">{{ program }} · Class of {{ year }}</p></div>
         </div>
         <p class="small muted">{{ num_projects }} projects · {{ num_upvotes }} upvotes received</p>
         <a href="../profile/" class="btn btn-outline btn-block">View all projects</a>

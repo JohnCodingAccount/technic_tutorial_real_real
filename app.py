@@ -83,6 +83,14 @@ class Post:
         self.image = image 
         self.user = user 
 
+class Step: 
+    def __init__(self, number, header, contents, has_image, image):
+        self.number = number 
+        self.header = header 
+        self.contents = contents
+        self.has_image = has_image
+        self.image = image 
+
 
 class Request: 
     def __init__(self, type):
@@ -463,12 +471,9 @@ def create():
 def project(id=None):
     if id == None: 
         redirect('/home/')
+    proj = Project("Light bulb arduino", "AG", "Anand Guntuboyina", "12/08/26", "3", [Photo("129894721","image3.jpg")], "3", "This project teaches you the steps and basics of arduinos by teaching you how to make a light emitting diode light", "12", "1", "3", "45", "12", "Ever wanted to get into arduinos? This project overviews how to get started in 3 simple steps. It goes over where to connect, what to connect, and what should happen. I hope you enjoy", ["First get the arduino and the light emitting diode", "Then, connect the wires to X and Y on the arduino", "Line up the light with the wires and it should light"],[Comment("1983273", "This looks amazing!")], "1", "1", "999", "Arduino", "Lighbulb", "Engineering", ["Arduino", "Lightbulb", "Engineering", "Amazing", "Fun"])
     u_ini = get_initals(get_user_data(thing['user_id'], "username", "verify"))
-    p_name = get_user_data(get_post_data(id, "user_id"), "username", "verify")
-    p_ini = get_initals(p_name)
-    date = get_post_data(id, "date")
-    ov = get_post_data(id, "overview")
-    return render_template('project.html', user_inital=u_ini, post_inital=p_ini, post_date=date, post_full=p_name, overview=ov, )
+    return render_template('project.html', user_inital=u_ini, tags=proj.tags, post_title=proj.title, user_id=proj.user_id, post_inital=proj.post_ini, post_full=proj.post_full, post_date=proj.post_date, build_step_num=proj.build_step_num, current_photo="1", photo_num=proj.photo_num, photos=proj.photos, overview=proj.overview, upvotes=proj.upvotes, inspiring=proj.inspiring, impressive=proj.impressive, wtb=proj.wtb, helpful=proj.helpful, description=proj.description, build_step_num=proj.build_step_num, build=proj.steps, comments=proj.comments, num_projects=proj.num_projects, num_upvotes=proj.num_upvotes, program="CIT", year="2029", related_one_id=proj.rt1, related_two_id=proj.rt2, related_three_id=proj.rt3, related_one=proj.rt1, related_two=proj.rt2, related_three=proj.rt3)
 
 @app.route('/email/')
 def email_verify():
