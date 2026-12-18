@@ -44,6 +44,28 @@ def create_table(usr, pwd, db_name):
             user_id varchar(128),
             date varchar(64)
         );
+        """, 
+        """
+        CREATE TABLE projects (
+            title varchar(64),
+            user_id varchar(128),
+            post_date varchar(64),
+            photos string[],
+            overview varchar(200),
+            upvotes varchar(8),
+            inspiring varchar(8),
+            wtb varchar(8),
+            helpful varchar(8),
+            impressive varchar(8),
+            description varchar(1024),
+            steps string[], 
+            comments string[], 
+            rt1 varchar(16),
+            rt2 varchar(16),
+            rt3 varchar(16),
+            tags string[], 
+            id varchar(256)
+        );
         """
     ]
     for command in commands:

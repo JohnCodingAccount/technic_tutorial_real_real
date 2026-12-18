@@ -33,18 +33,18 @@
   </div>
 
   <div class="two-col">
-    <form class="col-main stack gap-20" id="create-form" novalidate>
+    <form enctype="multipart/form-data" class="col-main stack gap-20" id="create-form" novalidate method="post">
 
       <!-- 01 The basics -->
       <section class="card pad stack gap-18">
         <h2 class="sec-title"><span class="sec-num" aria-hidden="true">01</span>The basics</h2>
         <div class="field">
           <label class="label" style="font-size:16px" for="c-title">Project title <span class="req">*</span></label>
-          <input class="input" id="c-title" type="text" placeholder="e.g. Line-following robot" style="min-height:48px;font-size:17px">
+          <input name="title" class="input" id="c-title" type="text" placeholder="e.g. Line-following robot" style="min-height:48px;font-size:17px">
         </div>
         <div class="field">
           <label class="label" style="font-size:16px" for="c-ov">Overview <span class="req">*</span></label>
-          <textarea class="textarea" id="c-ov" rows="3" maxlength="200" placeholder="One or two sentences: what it is and what makes it cool. Shown on project cards."></textarea>
+          <textarea name="overview" class="textarea" id="c-ov" rows="3" maxlength="200" placeholder="One or two sentences: what it is and what makes it cool. Shown on project cards."></textarea>
           <div class="row between helper"><span>Appears on the Explore feed and in search.</span><span class="mono" id="ov-count" aria-live="polite" style="letter-spacing:0">0 / 200</span></div>
         </div>
       </section>
@@ -56,10 +56,17 @@
           <span class="small muted" id="photo-count">Insert your Photos!</span>
         </div>
         <div class="photo-grid" id="photo-grid">
-          <a href=# id=1><button type="button" class="add-tile" id="add-photo">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Add photos
-          </button></a>
+          <input type="file" name="image1" accept=".png, .jpg">
+          <input type="file" name="image2" accept=".png, .jpg">
+          <input type="file" name="image3" accept=".png, .jpg">
+          <input type="file" name="image4" accept=".png, .jpg">
+          <input type="file" name="image5" accept=".png, .jpg">
+          <input type="file" name="image6" accept=".png, .jpg">
+          <input type="file" name="image7" accept=".png, .jpg">
+          <input type="file" name="image8" accept=".png, .jpg">
+          <input type="file" name="image9" accept=".png, .jpg">
+          <input type="file" name="image10" accept=".png, .jpg">
+
         </div>
       </section>
 
@@ -76,7 +83,7 @@
             <a href=# id=7><button type="button" class="tool" data-fmt="link" aria-label="Link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button></a>
           </div>
           <label for="c-desc" class="sr-only">Description</label>
-          <textarea id="c-desc" rows="7" placeholder="Why you built it, what it does, what you’d need to make one, and anything you learned along the way."></textarea>
+          <textarea name="description" id="c-desc" rows="7" placeholder="Why you built it, what it does, what you’d need to make one, and anything you learned along the way."></textarea>
         </div>
       </section>
 
@@ -89,28 +96,7 @@
     </div>
     <div class="stack gap-12" id="steps-wrap">
       <div class="stack gap-12" id="step-list">
-        <div class="step-edit">
-          <span class="step-num">01</span>
-          <div class="stack gap-10" style="flex:1 1 auto;min-width:0">
-            <input class="input" type="text" value="Print the parts" aria-label="Step title" style="min-height:44px;font-weight:600">
-            <textarea class="textarea" rows="2" aria-label="Step instructions">Print the chassis and wheel hubs in PLA at 20% infill. Supports only for the sensor mount.</textarea>
-            <div class="row wrap gap-12">
-              <button type="button" class="dashed-btn" data-step-image>+ Add image to step</button>
-              <button type="button" class="btn btn-ghost" data-remove-step>Remove step</button>
-            </div>
-          </div>
-        </div>
-        <div class="step-edit">
-          <span class="step-num">02</span>
-          <div class="stack gap-10" style="flex:1 1 auto;min-width:0">
-            <input class="input" type="text" placeholder="Step title" aria-label="Step title" style="min-height:44px;font-weight:600">
-            <textarea class="textarea" rows="2" placeholder="What to do in this step" aria-label="Step instructions"></textarea>
-            <div class="row wrap gap-12">
-              <button type="button" class="dashed-btn" data-step-image>+ Add image to step</button>
-              <button type="button" class="btn btn-ghost" data-remove-step>Remove step</button>
-            </div>
-          </div>
-        </div>
+      
       </div>
       <button type="button" class="btn btn-outline" id="add-step" style="align-self:flex-start">+ Add step</button>
     </div>
@@ -118,10 +104,10 @@
     <!-- Step Template used by JavaScript to clone new steps -->
     <template id="step-template">
       <div class="step-edit">
-        <span class="step-num">00</span>
+        <span  class="step-num">00</span>
         <div class="stack gap-10" style="flex:1 1 auto;min-width:0">
-          <input class="input" type="text" placeholder="Step title" aria-label="Step title" style="min-height:44px;font-weight:600">
-          <textarea class="textarea" rows="2" placeholder="What to do in this step" aria-label="Step instructions"></textarea>
+          <input class="step-title" type="text" placeholder="Step title" aria-label="Step title" style="min-height:44px;font-weight:600">
+          <textarea class="step-content" rows="2" placeholder="What to do in this step" aria-label="Step instructions"></textarea>
           <div class="row wrap gap-12">
             <button type="button" class="dashed-btn" data-step-image>+ Add image to step</button>
             <button type="button" class="btn btn-ghost" data-remove-step>Remove step</button>
@@ -129,12 +115,6 @@
         </div>
       </div>
     </template>
-  </section>
-
-  <!-- 05 Tags -->
-  <section class="card pad stack gap-12">
-    <h2 class="sec-title"><span class="sec-num" aria-hidden="true">05</span>Tags <span class="req" style="font-size:16px">*</span></h2>
-    ...
   </section>
 
 <!-- PASTE THE SCRIPT TAG BEFORE THE CLOSING </script> OR AT THE BOTTOM OF create.html -->
@@ -151,6 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (stepNumSpan) {
         stepNumSpan.textContent = String(index + 1).padStart(2, '0');
       }
+      const stepTitle = step.querySelector('.step-title')
+      stepTitle.name = 'title' + String(index + 1); 
+      const stepContents = step.querySelector('.step-content');
+      stepContents.name = 'content' + String(index + 1); 
     });
   }
 
@@ -183,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <h2 class="sec-title"><span class="sec-num" aria-hidden="true">05</span>Tags <span class="req" style="font-size:16px">*</span></h2>
         <label for="c-tags" class="small muted">Add at least one tag so people can find your project. Press Enter to add.</label>
         <div class="tag-input" id="tag-box">
-          <input id="c-tags" type="text" placeholder="Type a tag…">
+          <input name="c-tags" id="c-tags" type="text" placeholder="Type a tag…">
         </div>
         <div class="row wrap gap-8 small">
           <span class="muted">Popular:</span>

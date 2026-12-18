@@ -38,7 +38,7 @@
       <header class="stack gap-14">
         <div class="row wrap gap-6">
           {% for tag in tags %}
-          <a class="tag tag-lg" href="../home/">{{ tag }}</a>
+          <a class="tag tag-lg" href="../home/{{ tag }}">{{ tag }}</a>
           {% endfor %}
         </div>
         <h1 class="post-title">{{ post_title }}</h1>
@@ -58,7 +58,7 @@
         </div>
         <div class="thumbs">
           {% for photo in photos %}
-          <a href=# id={{photo}}><button class="thumb" aria-label="Photo" aria-current="true"></button></a>
+            <a href=# id="{{ photo.path }}"><button class="thumb" aria-label="Photo" aria-current="true"></button></a>
           {%endfor%}
         </div>
       </section>
@@ -75,7 +75,7 @@
             <span class="label">Upvote · {{ upvotes }}</span>
           </button></a>
           <span class="vdiv" aria-hidden="true"></span>
-          <a href=# id=e11><button class="reaction" type="button" aria-pressed="true" data-count="10">
+          <a href=# id=e11><button class="reaction" type="button" aria-pressed="false" data-count="10">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
             Inspiring <span class="count">{{ inspiring }}</span>
           </button></a>
@@ -150,7 +150,7 @@
             <div class="stack gap-4" style="flex:1 1 auto;min-width:0">
               <div class="row wrap gap-8 small" style="align-items:baseline"><a href="../profile/{{ comment.usr_id }}" style="font-weight:600;color:var(--navy);text-decoration:none">{{ comment.usr_full }} </a><span class="muted">{{ comment.date }}</span></div>
               <p>{{ comment.content }}</p>
-              <div class="row gap-16 actions"><a href=# id='{{ comment.id }}'><button type="button">Reply</button></a><a href=# id='report {{ comment.id }}'><button type="button">Report</button></a></div>
+              <div class="row gap-16 actions"><a href=# id="{{ comment.id }}"><button type="button">Reply</button></a><a href=# id='report'><button type="button">Report</button></a></div>
             </div>
           </div>
           {%endfor%}
@@ -170,32 +170,20 @@
       </section>
       <section class="card pad-sm stack gap-12" aria-labelledby="more-h">
         <h2 id="more-h" style="font-family:var(--font-body);font-size:16px;font-weight:600;letter-spacing:0">More with these tags</h2>
-        <a class="more-link" href="../project/{{ related_one_id|tojson }}"><span class="more-thumb"></span><span class="small" style="font-weight:500;line-height:1.35">{{ related_one }}</span></a>
-        <a class="more-link" href="../project/{{ related_two_id|tojson }}"><span class="more-thumb"></span><span class="small" style="font-weight:500;line-height:1.35">{{ related_two }}</span></a>
-        <a class="more-link" href="../project/{{ related_three_id|tojson }}"><span class="more-thumb"></span><span class="small" style="font-weight:500;line-height:1.35">{{ related_three }}</span></a>
+        <a class="more-link" href="../project/{{ related_one_id }}"><span class="more-thumb"></span><span class="small" style="font-weight:500;line-height:1.35">{{ related_one }}</span></a>
+        <a class="more-link" href="../project/{{ related_two_id }}"><span class="more-thumb"></span><span class="small" style="font-weight:500;line-height:1.35">{{ related_two }}</span></a>
+        <a class="more-link" href="../project/{{ related_three_id }}"><span class="more-thumb"></span><span class="small" style="font-weight:500;line-height:1.35">{{ related_three }}</span></a>
       </section>
     </aside>
   </div>
 </main>
 <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
-{% for i in range(0, len(comments))%}
+{% for i in range(num_comments)%}
 <script type=text/javascript>
         $(function() {
-          $('a#{{ i|tojson }}').on('click', function(e) {
+          $('a#{{ i }}').on('click', function(e) {
             e.preventDefault()
-            $.getJSON('/project/button_process/{{ i|tojson}}',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#{{ i|tojson }}').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/r{{ i|tojson}}',
+            $.getJSON('/project/button_process/{{ i }}',
                 function(data) {
               //do nothing
             });
@@ -204,93 +192,10 @@
         });
 </script>
 {%endfor%}
+
 <script type=text/javascript>
         $(function() {
-          $('a#{{ i|tojson }}').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/r{{ i|tojson}}',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#e1').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/1',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#e2').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/2',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#e3').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/3',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#e4').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/4',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#e5').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/5',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#e6').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/project/button_process/6',
-                function(data) {
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-<script type=text/javascript>
-        $(function() {
-          $('a#e7').on('click', function(e) {
+          $('e7').on('click', function(e) {
             e.preventDefault()
             $.getJSON('/project/button_process/7',
                 function(data) {
@@ -300,9 +205,10 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
-          $('a#e9').on('click', function(e) {
+          $('a#e8').on('click', function(e) {
             e.preventDefault()
             $.getJSON('/project/button_process/8',
                 function(data) {
@@ -312,6 +218,7 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
           $('a#e9').on('click', function(e) {
@@ -324,6 +231,7 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
           $('a#e10').on('click', function(e) {
@@ -336,6 +244,7 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
           $('a#e11').on('click', function(e) {
@@ -348,6 +257,7 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
           $('a#e12').on('click', function(e) {
@@ -360,6 +270,7 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
           $('a#e13').on('click', function(e) {
@@ -372,6 +283,7 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
           $('a#e14').on('click', function(e) {
@@ -384,6 +296,7 @@
           });
         });
 </script>
+
 <script type=text/javascript>
         $(function() {
           $('a#e15').on('click', function(e) {
@@ -396,5 +309,6 @@
           });
         });
 </script>
+
 </body>
 </html>
