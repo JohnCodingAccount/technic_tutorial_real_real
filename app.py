@@ -165,11 +165,12 @@ class Project:
         return self 
 
 class Post: 
-    def __init__(self, title, overview, user, image):
+    def __init__(self, title, overview, user, image, project_id):
         self.title = title
         self.overview = overview 
         self.image = image 
         self.user = user 
+        self.project_id = project_id 
 
 class Step: 
     def __init__(self, number, header, contents, has_image, image):
@@ -470,7 +471,14 @@ class Comment:
         self.content = content
         return self 
 
-    
+# I know right, im on a roll with defining my function types     
+def project_to_post(project: Project) -> Post: 
+    p: Post = Post(project.title, project.overview, strip_string(get_user_data(project.user_id, "username", "verify")[0]), str(project.photos[0].path).replace("[", "").replace("'",""), project.id)
+    p: Post = p 
+    if (p.__class__ != Post): 
+        p: Post = project_to_post(Submit(LoadProjectQuery(project.id))) #Absolute cinema of overengineering 
+    return p 
+#note: turnary does not appear to exsist in python
 
 
 
@@ -507,6 +515,8 @@ def make_email_code(id):
     Submit(EmailVerifyAdd)
 
 
+
+
 # 5 minute code speed run go brrrrrrrr
 def load_projects(num: int) -> list[Project]: 
     conn, cur = get_db_connection_v2() 
@@ -529,7 +539,7 @@ def index():
         if thing['user_id'] != None: 
             return redirect('/home/')
     except KeyError:
-            return redirect('/test/')
+            return redirect('/signin/')
 
 
 @app.route('/signup/', methods=['POST', 'GET'])
@@ -566,7 +576,7 @@ def login():
 @app.route('/home/<string:tag>', methods=['POST', 'GET'])
 def home(tag=None): 
     u_ini = str(list(get_user_data(thing['user_id'], "username", "verify")[0])[0])
-    projs = [Post("Robots making robots", "What if a robot makes robots that makes robots that make robots that...", "John S.", "ttl.png"), Post("Crypto Miner", "Make your school computer mine crypto for u!", "Saifi", "ttl.png"), Post("Mou Tracker", "Get the the lastest updates on Mou's location 24/7/365/1000/heat_death_of_the_universe!", "John S.", "ttl.png")]
+    projs = [project_to_post(load_projects(1)[0])]
     if request.method == 'POST':
         search = strip_string(request.form['search'])
         print(f"Home: Search: {search}")
