@@ -15,7 +15,16 @@ load_dotenv()
 app = Flask(__name__)
 thing = {}
 
-
+def strip_string(st):
+    st = str(st)
+    st = st.strip() 
+    st.replace("'", "")
+    st.replace("{", "")
+    st.replace("}", "")
+    st.replace("(", "")
+    st.replace(")", "")
+    st.replace(",", "")
+    return st 
 
 def time_less_than(time:timedelta, min):
     return (int(time.seconds) < (min * 60))
@@ -327,10 +336,79 @@ class SaveProjectRequest(Request):
 
 class LoadProjectQuery(Request): 
     def __init__(self, post_id): 
+        self.type = 7 
+        self.id = post_id
+
+    def query(self) -> Project: 
         conn, cur = get_db_connection_v2() 
-        cur.execute(f"select * from projects where post_id='{post_id}'; ")
-        data = cur.fetchone()
-        print(data)
+
+        cur.execute(f"select * from projects where id = '1-7176196648991863557819921182325479936';")
+
+        data = cur.fetchone() 
+
+        for nindex, item in enumerate(data): 
+            print(str(nindex) + ": " + str(item))
+
+        user_id = data[1]
+        photos = str(data[3]).replace('{', '')
+        photos.replace('}', '')
+        photos.replace('"', '')
+        photos = photos.split(',')
+        saidoj = [] 
+        print("Photos: ")
+        for jo, pi in enumerate(photos): 
+            print("   "  + str(jo) + ": " + str(pi))
+            pi = str(pi)
+            pi.replace('[', '')
+            pi.replace(']', '')
+            pi.replace("'", "")
+            if (jo + 2) % 2 == 0:  
+                saidoj.append(pi) 
+        pasid = [] 
+        for sai in saidoj: 
+            ptr = Photo(data[1], str(sai))
+            pasid.append(ptr)
+
+        print("Final Photos: " + str(pasid))
+
+            
+
+
+        cmts = str(data[12]).replace('[', '').replace(']', '').replace("'", '').split(",")
+        comments = [] 
+        for i in range (len(cmts) // 4):
+            c = cmts[i] #0 
+            j = cmts[i + 1] #1
+            k = cmts[i + 2] #2
+            l = cmts[i + 3] #3 
+            com = Comment(c, j, k, l)
+            comments.append(com) 
+            i += 4 
+
+
+        print("Comments: ", end="")
+        print(comments)
+
+        
+
+
+
+        steps = str(data[11]).replace('[', '').replace(']', '').replace("'", "").replace('"', '').split(',')
+        stps = [] 
+        for i in range(len(steps) // 5): 
+            stp = Step(steps[i], steps[i + 1], steps[i + 2], steps[i + 3], steps[i + 4])
+            i += 5 
+            stps.append(stp)
+        print("Steps: " + str(stps))
+        tags = str(data[-2]).replace('[', '').replace(']', '').replace("'", "").replace('"', '').split(",")
+        print("Tags: " + str(tags))
+        p = Project(strip_string(data[0]), get_initals(get_user_data(user_id, "username", "verify")),get_user_data(user_id, "username", "verify"), strip_string(data[2]),  len(stps), pasid, len(pasid), strip_string(data[4]), strip_string(data[5]), strip_string(data[6]), strip_string(data[7]), strip_string(data[8]), strip_string(data[9]), strip_string(data[10]), stps, comments, len(comments), user_id, get_user_data(user_id, "num_proj", "user_info"), get_user_data(user_id, "num_upvote", "user_info"), tags[0], tags[1], tags[2], tags)
+        #Project(1, 2, 3, 4, 5)
+        close(conn, cur)
+
+        return p 
+
+    
 
 def Submit(req: Request):
     if req.type == 1:
@@ -357,15 +435,13 @@ def Submit(req: Request):
             print(f"Email Verified: {email}")
     if req.type == 6:
         req.save() 
+    if req.type == 7: 
+        req: LoadProjectQuery = req 
+        proj = req.query() 
+        return proj 
 
 
-def strip_string(st):
-    st = str(st)
-    st = st.strip() 
-    st.replace("'", "")
-    st.replace("{", "")
-    st.replace("}", "")
-    return st 
+
 
 class Photo:
     def __init__(self, user_id, path):
@@ -377,7 +453,10 @@ class Comment:
         self.post_id = post_id 
         self.user_id = user_id 
         self.content = content 
-        self.date = datetime.date(datetime.now())
+        if date != None: 
+            self.date = date 
+        else: 
+            self.date = datetime.date(datetime.now())
 
     def addPostId(self, id=None):
         self.post_id = id 
@@ -428,8 +507,17 @@ def make_email_code(id):
     Submit(EmailVerifyAdd)
 
 
-    
-
+# 5 minute code speed run go brrrrrrrr
+def load_projects(num: int) -> list[Project]: 
+    conn, cur = get_db_connection_v2() 
+    cur.execute(f"select * from projects limit {str(num)};") # look at me all fancy with my lower case sql 
+    data = cur.fetchall() 
+    projects = [] 
+    for d in data: 
+        p = Submit(LoadProjectQuery(d[-1]))
+        projects.append(p)
+    projects: list[Project] = projects
+    return projects 
     
 
     
@@ -439,9 +527,9 @@ def make_email_code(id):
 def index():
     try:
         if thing['user_id'] != None: 
-            return render_template("explore.html") 
+            return redirect('/home/')
     except KeyError:
-            return redirect('/signin/')
+            return redirect('/test/')
 
 
 @app.route('/signup/', methods=['POST', 'GET'])
@@ -563,13 +651,19 @@ def create():
 def project(id=None):
     if id == None: 
         redirect('/home/')
-    proj = Project("Light bulb arduino", "AG", "Anand Guntuboyina", "12/08/26", "3", [Photo("129894721","image3.jpg")], "3", "This project teaches you the steps and basics of arduinos by teaching you how to make a light emitting diode light", "12", "1", "3", "45", "12", "Ever wanted to get into arduinos? This project overviews how to get started in 3 simple steps. It goes over where to connect, what to connect, and what should happen. I hope you enjoy", [Step("1", "Step 1", "First get the arduino and the light emitting diode", False, ""), Step("2", "Step 2", "Then, connect the wires to X and Y on the arduino", False, ""), Step("3", "Step 3", "Line up the light with the wires and it should light up.", False, "")],[Comment(1, "This looks amazing!")], 1, "1", "1", "999", "Arduino", "Lighbulb", "Engineering", ["Arduino", "Lightbulb", "Engineering", "Amazing", "Fun"])
+    proj = Submit(LoadProjectQuery(id))
     u_ini = get_initals(get_user_data(thing['user_id'], "username", "verify"))
     return render_template('project.html', user_inital=u_ini, tags=proj.tags, post_title=proj.title, user_id=proj.user_id, post_inital=proj.post_ini, post_full=proj.post_full, post_date=proj.post_date, current_photo="1", photo_num=proj.photo_num, photos=proj.photos, overview=proj.overview, upvotes=proj.upvotes, inspiring=proj.inspiring, impressive=proj.impressive, wtb=proj.wtb, helpful=proj.helpful, description=proj.description, build_step_num=proj.build_step_num, build=proj.steps, comments=proj.comments, num_projects=proj.num_projects, num_upvotes=proj.num_upvotes, program="CIT", year="2029", related_one_id=proj.rt1, related_two_id=proj.rt2, related_three_id=proj.rt3, related_one=proj.rt1, related_two=proj.rt2, related_three=proj.rt3, num_comments=proj.comment_num)
 
 @app.route('/admin/')
 def admin(): 
     return render_template('admin.html')
+
+@app.route('/test/')
+def test(): 
+    thing['user_id'] = "-500000"
+    load_projects(1)
+    return "none"
 
 @app.route('/email/')
 def email_verify():
