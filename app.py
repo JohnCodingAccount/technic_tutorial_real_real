@@ -343,7 +343,7 @@ class LoadProjectQuery(Request):
     def query(self) -> Project: 
         conn, cur = get_db_connection_v2() 
 
-        cur.execute(f"select * from projects where id = '1-7176196648991863557819921182325479936';")
+        cur.execute(f"select * from projects where id = '{self.id}';")
 
         data = cur.fetchone() 
 
@@ -520,7 +520,10 @@ def make_email_code(id):
 # 5 minute code speed run go brrrrrrrr
 def load_projects(num: int) -> list[Project]: 
     conn, cur = get_db_connection_v2() 
-    cur.execute(f"select * from projects limit {str(num)};") # look at me all fancy with my lower case sql 
+    if thing['explore_sort'] == "recent":
+        cur.execute(f"select * from projects order by post_date desc limit {str(num)};") # look at me all fancy with my lower case sql 
+    else:
+        cur.execute(f"select * from projects order by upvotes desc limit {str(num)};")
     data = cur.fetchall() 
     projects = [] 
     for d in data: 
@@ -567,6 +570,7 @@ def login():
         pw = request.form['password']
         pw = strip_string(pw)
         if Submit(SignIn(email, pw)):
+            thing['explore_sort'] = "recent"
             return redirect('../home/')
         else:
             return render_template('signin.html', help='Invalid Sign In')
@@ -576,7 +580,10 @@ def login():
 @app.route('/home/<string:tag>', methods=['POST', 'GET'])
 def home(tag=None): 
     u_ini = str(list(get_user_data(thing['user_id'], "username", "verify")[0])[0])
-    projs = [project_to_post(load_projects(1)[0])]
+    projs = []
+    for proj in load_projects(12):
+
+        projs.append(project_to_post(proj))
     if request.method == 'POST':
         search = strip_string(request.form['search'])
         print(f"Home: Search: {search}")
@@ -687,8 +694,12 @@ def email_verify():
 
 @app.route('/home/button_process/<int:id>')
 def home_button(id=None):
-    if id == 9: 
-        check_duplicates('123456') 
+    if int(id) == 10: 
+        thing['explore_sort'] = "recent"
+        return redirect("../home/")
+    if int(id) == 11:
+        thing['explore_sort'] = "popular"
+        return redirect("../home/")
     print(f"Home: Button ID: {id}") 
     return "nothing"
 
